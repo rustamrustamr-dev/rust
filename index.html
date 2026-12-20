@@ -14,6 +14,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6ec6ff;position:fixed
   touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
   font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,sans-serif;color:#fff}
 button{font-family:inherit;cursor:pointer}
+canvas#c,.ctl,#hud,.ov,#flash{touch-action:none}
+button,select,input,label{touch-action:manipulation}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #hud{position:fixed;top:0;left:0;right:0;display:flex;gap:16px;align-items:center;
   padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 16px) 8px calc(env(safe-area-inset-left) + 16px);
@@ -562,7 +564,15 @@ addEventListener('keydown',e=>{
   keys[e.code]=true;padUpdate();
 });
 addEventListener('keyup',e=>{if(['Space','ArrowUp','KeyW'].includes(e.code))jumpUp();keys[e.code]=false;padUpdate()});
-document.addEventListener('gesturestart',e=>e.preventDefault());
+// iPad Safari: stop double-tap zoom, and undo zoom if it happens anyway
+const zoomed=()=>!!(window.visualViewport&&visualViewport.scale>1.01);
+document.addEventListener('gesturestart',e=>{if(!zoomed())e.preventDefault()});
+let lastTouch=0;
+document.addEventListener('touchend',e=>{const now=Date.now();if(now-lastTouch<350&&!e.target.closest('select,input,label,.card'))e.preventDefault();lastTouch=now},{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+{const vp=document.querySelector('meta[name=viewport]'),base=vp.content;
+ const unzoom=()=>{if(!zoomed())return;vp.content=base.replace('maximum-scale=1','maximum-scale=1.0001');setTimeout(()=>{vp.content=base},50)};
+ window.visualViewport?.addEventListener('resize',unzoom);addEventListener('orientationchange',unzoom);document.addEventListener('touchend',()=>setTimeout(unzoom,100));}
 document.addEventListener('touchmove',e=>{if(!e.target.closest('.card'))e.preventDefault()},{passive:false});
 
 // ---------- sound & speech ----------

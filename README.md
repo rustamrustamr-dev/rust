@@ -1,4 +1,4 @@
-# Pip's Math Quest
+# Pip's Math Quest / Пип и математика
 
 A run-and-jump platformer for iPhone with math practice built in.
 
@@ -9,3 +9,5 @@ A run-and-jump platformer for iPhone with math practice built in.
 - Grown-ups button: choose topics and difficulty, and see progress.
 
 Play: open the GitHub Pages address in Safari, then Share → Add to Home Screen.
+
+Works on iPhone and iPad. Language: English or Русский (choose on the start screen or in Grown-ups).

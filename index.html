@@ -20,6 +20,8 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
   font-weight:800;font-size:20px;text-shadow:0 2px 0 #2b4a7a;pointer-events:none}
 #hl{color:#ff4d6d;letter-spacing:2px}
 #hpow{padding:2px 12px;border-radius:14px;background:#0003}
+#hud span{white-space:nowrap}
+@media (max-width:440px){#hud{font-size:17px;gap:10px}#hpow{padding:2px 8px}}
 #hpow:empty{display:none}
 #hud .sp{flex:1}
 #pause{pointer-events:auto;width:44px;height:44px;border-radius:12px;border:0;background:#ffffff33;color:#fff;font-weight:800;font-size:18px}
@@ -40,6 +42,10 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .big:active{transform:translateY(3px);box-shadow:0 2px 0 #c9900d}
 .big.alt{background:#fff;box-shadow:0 5px 0 #9a8ac9}
 #ov small{display:block;margin-top:14px;opacity:.9;font-size:14px}
+#langs{display:flex;gap:8px;justify-content:center;margin-top:12px}
+#langs[hidden]{display:none}
+.lng{min-height:44px;padding:6px 16px;border-radius:22px;border:2px solid #fff;background:transparent;color:#fff;font-weight:800;font-size:16px}
+.lng.on{background:#fff;color:#4b2f8f}
 
 .card{background:#fffaf0;color:#2b1d4a;border-radius:22px;padding:12px 16px 14px;width:min(660px,100%);max-height:100%;overflow:auto;
   border:4px solid #4b2f8f;box-shadow:0 8px 0 #0004;touch-action:pan-y;user-select:none}
@@ -83,6 +89,29 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
   .ch button{min-height:50px;font-size:20px}
   .card.exp #dc{display:none}
 }
+/* iPad and other big screens: bigger buttons and text */
+@media (min-width:744px) and (min-height:744px){
+  #hud{font-size:26px;gap:22px}
+  #pause{width:56px;height:56px;font-size:22px}
+  #pad div{width:104px;height:104px}#pad div svg{width:44px;height:44px}
+  #jump{width:128px;height:128px;font-size:26px}
+  .ctl{bottom:calc(env(safe-area-inset-bottom) + 30px)}
+  #pad{left:calc(env(safe-area-inset-left) + 30px)}#jump{right:calc(env(safe-area-inset-right) + 34px)}
+  #ov h1{font-size:68px}#ov p{font-size:23px}#ov small{font-size:17px}
+  .big{font-size:26px;min-height:64px;padding:12px 40px}
+  .lng{font-size:19px;min-height:52px;padding:8px 22px}
+  .card{width:min(880px,100%);padding:20px 26px 22px;border-radius:28px}
+  #face{width:104px;height:104px}
+  #dn{font-size:22px}#dt{font-size:22px}
+  #say,#dclose{width:60px;height:60px}
+  .q{font-size:40px;margin:16px 0 18px}.q small{font-size:21px}.q .story{font-size:26px}
+  .colm{font-size:46px}
+  .ch{gap:16px}.ch button{min-height:84px;font-size:32px;border-radius:20px}
+  .ch.long button{font-size:24px;min-height:70px}
+  .ex{font-size:21px}.pv td{font-size:24px}.pv th{font-size:15px}
+  #toast{font-size:22px;top:calc(env(safe-area-inset-top) + 84px)}
+  #set .card h2{font-size:32px}#set label{font-size:20px}#set .card p{font-size:18px}
+}
 #flash{position:fixed;inset:0;background:#ff2b4a;opacity:0;pointer-events:none;transition:opacity .4s}
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);background:#4b2f8f;color:#fff;
   padding:8px 20px;border-radius:20px;font-weight:800;font-size:18px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
@@ -112,6 +141,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
   <p id="om">Run, jump and collect berries. Touch crystals for super powers. Talk to monsters and solve their puzzles to get past. Watch out for creepy worms, angry crows and bombs!</p>
   <button class="big" id="ob">Play</button>
   <button class="big alt" id="og">Grown-ups</button>
+  <div id="langs"><button class="lng" id="lgEn">English</button><button class="lng" id="lgRu">Русский</button></div>
   <small id="os">Tip: add to Home Screen for full screen.</small>
 </div></div>
 
@@ -129,17 +159,19 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 </div></div>
 
 <div class="ov" id="set" hidden><div class="card">
-  <h2>Grown-ups</h2>
-  <p>Choose which math topics the monsters and crystals ask about. The numbers are new every time.</p>
+  <h2 id="s1">Grown-ups</h2>
+  <p id="s2"></p>
   <div id="tl"></div>
-  <h3>Difficulty</h3>
+  <h3 id="s6">Language</h3>
+  <select id="lang"><option value="en">English</option><option value="ru">Русский</option></select>
+  <h3 id="s3">Difficulty</h3>
   <select id="diff">
-    <option value="auto">Auto: gets easier after mistakes, harder after a streak</option>
-    <option value="easy">Easier (smaller numbers)</option>
-    <option value="sheet">Worksheet level</option>
+    <option value="auto" id="o1"></option>
+    <option value="easy" id="o2"></option>
+    <option value="sheet" id="o3"></option>
   </select>
-  <h3>Reading</h3>
-  <label><input type="checkbox" id="rd"> Read every question aloud automatically</label>
+  <h3 id="s4">Reading</h3>
+  <label><input type="checkbox" id="rd"> <b id="s5" style="font-weight:400"></b></label>
   <div class="row">
     <button class="big alt" id="sreset">Reset progress</button>
     <button class="big" id="sdone">Done</button>
@@ -158,12 +190,23 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const fmt=n=>n.toLocaleString('en-US');
+// ---------- language ----------
+// L('English','Русский') picks the text for the chosen language.
+const RU=()=>cfg.lang==='ru';
+const L=(en,ru)=>RU()?ru:en;
+const tr=x=>Array.isArray(x)?(RU()?x[1]:x[0]):x;
+const fmt=n=>n.toLocaleString(RU()?'ru-RU':'en-US');
+const M=n=>RU()?`${n} ₽`:`$${n}`;
+const plural=(n,f)=>{const a=n%10,b=n%100;return a===1&&b!==11?f[0]:a>=2&&a<=4&&(b<12||b>14)?f[1]:f[2]};
 const dg=(n,i)=>Math.floor(n/10**i)%10;
 const digs=n=>String(n).split('').reverse().map(Number);
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const PL=['ones','tens','hundreds','thousands','ten thousands'];
+const PLEN=['ones','tens','hundreds','thousands','ten thousands'];
+const PLRU=['единицы','десятки','сотни','тысячи','десятки тысяч'];
+const GENRU=['единиц','десятков','сотен','тысяч','десятков тысяч'];
+const PL=()=>RU()?PLRU:PLEN;
+const placeOf=i=>RU()?`в разряде ${GENRU[i]}`:`in the ${PLEN[i]} place`;
 function opts(ans,pool,f=fmt){
   const out=[];
   for(const v of shuf(pool.slice())){
@@ -176,7 +219,7 @@ function opts(ans,pool,f=fmt){
 }
 const col=(a,b,op)=>`<div class="colm"><div>${a}</div><div>${op}&nbsp;${b}</div></div>`;
 function pvTable(n){
-  const s=String(n),names=['10,000s','1,000s','100s','10s','1s'].slice(5-s.length);
+  const s=String(n),names=(RU()?['дес. тыс.','тыс.','сот.','дес.','ед.']:['10,000s','1,000s','100s','10s','1s']).slice(5-s.length);
   return `<table class="pv"><tr>${names.map(x=>`<th>${x}</th>`).join('')}</tr><tr>${[...s].map(d=>`<td>${d}</td>`).join('')}</tr></table>`;
 }
 function numZ(l){ // number that often has a zero in it, like 34,709 or 80,064
@@ -186,26 +229,38 @@ function numZ(l){ // number that often has a zero in it, like 34,709 or 80,064
 }
 const expand=n=>{const s=String(n),L=s.length,a=[];for(let i=0;i<L;i++)if(+s[i])a.push(+s[i]*10**(L-1-i));return a};
 const exStr=a=>a.map(fmt).join(' + ');
-const speakify=t=>t.replace(/−/g,' minus ').replace(/\+/g,' plus ').replace(/×/g,' times ').replace(/÷/g,' divided by ').replace(/=\s*\?/g,' equals what?').replace(/__/g,' blank ');
+const speakify=t=>RU()
+  ?t.replace(/−/g,' минус ').replace(/\+/g,' плюс ').replace(/×/g,' умножить на ').replace(/÷/g,' разделить на ').replace(/=\s*\?/g,' равно сколько?').replace(/__/g,' пропуск ').replace(/₽/g,' рублей')
+  :t.replace(/−/g,' minus ').replace(/\+/g,' plus ').replace(/×/g,' times ').replace(/÷/g,' divided by ').replace(/=\s*\?/g,' equals what?').replace(/__/g,' blank ');
 
+// =====================================================================
+//  MATH TOPICS (each text is written in English and Russian)
+// =====================================================================
 const TOPICS=[
-{id:'mental',name:'Mental math',gen(l){
+{id:'mental',name:['Mental math','Устный счёт'],gen(l){
   const k=R(0,l?3:1);let a,b,ans,op,pool,ex;
   if(k===0){a=R(3,9);b=R(3,9);ans=a+b;op='+';pool=[ans+1,ans-1,ans+10,ans-2];
-    ex=ans>10?`Make a ten! ${a} + ${10-a} = 10. There are ${b-(10-a)} left over. 10 + ${ans-10} = <b>${ans}</b>.`:`Start at ${a} and count on ${b}: <b>${ans}</b>.`}
+    ex=ans>10?L(`Make a ten! ${a} + ${10-a} = 10. There are ${b-(10-a)} left over. 10 + ${ans-10} = <b>${ans}</b>.`,
+                `Дополни до десяти! ${a} + ${10-a} = 10. Осталось ещё ${b-(10-a)}. 10 + ${ans-10} = <b>${ans}</b>.`)
+             :L(`Start at ${a} and count on ${b}: <b>${ans}</b>.`,`Начни с ${a} и досчитай ещё ${b}: <b>${ans}</b>.`)}
   else if(k===1){b=R(3,9);ans=R(3,9);a=ans+b;op='−';pool=[ans+1,ans-1,a+b,ans+2];
-    ex=`Think of adding: ${b} + ? = ${a}. Because ${b} + ${ans} = ${a}, the answer is <b>${ans}</b>.`}
+    ex=L(`Think of adding: ${b} + ? = ${a}. Because ${b} + ${ans} = ${a}, the answer is <b>${ans}</b>.`,
+         `Подумай о сложении: ${b} + ? = ${a}. Так как ${b} + ${ans} = ${a}, ответ <b>${ans}</b>.`)}
   else if(k===2){a=R(13,49);b=a;ans=a*2;op='+';const tn=Math.floor(a/10),o=a%10;pool=[ans-10,ans+10,ans+1,tn*20+(o*2)%10];
-    ex=`Double the tens: ${tn*10} + ${tn*10} = ${tn*20}. Double the ones: ${o} + ${o} = ${o*2}. Then ${tn*20} + ${o*2} = <b>${ans}</b>.`}
+    ex=L(`Double the tens: ${tn*10} + ${tn*10} = ${tn*20}. Double the ones: ${o} + ${o} = ${o*2}. Then ${tn*20} + ${o*2} = <b>${ans}</b>.`,
+         `Удвой десятки: ${tn*10} + ${tn*10} = ${tn*20}. Удвой единицы: ${o} + ${o} = ${o*2}. Потом ${tn*20} + ${o*2} = <b>${ans}</b>.`)}
   else{const plus=Math.random()<.5;b=10;op=plus?'+':'−';
     a=R(1,99)*100+(plus?(R(0,1)?90:R(1,8)*10):(R(0,1)?0:R(1,9)*10))+R(0,9);
     ans=plus?a+10:a-10;const d=dg(a,1),nd=(d+(plus?1:9))%10,naive=a-d*10+nd*10;pool=[naive,plus?a+1:a-1,plus?a+100:a-100];
-    ex=plus&&d===9?`There are 9 tens. One more ten makes 10 tens, which is 1 more hundred. So ${fmt(a)} + 10 = <b>${fmt(ans)}</b>.`
-      :!plus&&d===0?`There are 0 tens! Break 1 hundred into 10 tens, then take 1 ten away. So ${fmt(a)} − 10 = <b>${fmt(ans)}</b>.`
-      :`Only the tens digit changes: ${d} becomes ${nd}. So ${fmt(a)} ${op} 10 = <b>${fmt(ans)}</b>.`}
+    ex=plus&&d===9?L(`There are 9 tens. One more ten makes 10 tens, which is 1 more hundred. So ${fmt(a)} + 10 = <b>${fmt(ans)}</b>.`,
+                     `Было 9 десятков. Ещё один десяток — это 10 десятков, то есть ещё 1 сотня. Значит, ${fmt(a)} + 10 = <b>${fmt(ans)}</b>.`)
+      :!plus&&d===0?L(`There are 0 tens! Break 1 hundred into 10 tens, then take 1 ten away. So ${fmt(a)} − 10 = <b>${fmt(ans)}</b>.`,
+                      `Десятков 0! Разменяй 1 сотню на 10 десятков и забери 1 десяток. Значит, ${fmt(a)} − 10 = <b>${fmt(ans)}</b>.`)
+      :L(`Only the tens digit changes: ${d} becomes ${nd}. So ${fmt(a)} ${op} 10 = <b>${fmt(ans)}</b>.`,
+         `Меняется только цифра десятков: ${d} → ${nd}. Значит, ${fmt(a)} ${op} 10 = <b>${fmt(ans)}</b>.`)}
   return{text:`${fmt(a)} ${op} ${fmt(b)} = ?`,...opts(ans,pool),explain:ex};
 }},
-{id:'patterns',name:'Number patterns',gen(l){
+{id:'patterns',name:['Number patterns','Числовые закономерности'],gen(l){
   const s=pick(l?[5,10,-10,-10,100,-100]:[2,5,10]);let ans;
   if(s===-10)ans=l?R(2,9)*1000-10+R(1,9):R(10,40)*10+R(0,9);
   else if(s===10)ans=l?R(2,40)*100+R(0,9):R(4,15)*10;
@@ -213,25 +268,28 @@ const TOPICS=[
   else if(s===2)ans=R(4,30)*2;
   else if(s===100)ans=R(2,9)*1000+R(0,9)*10;
   else ans=R(2,9)*1000-100+R(0,9)*10;
-  const seq=[ans-3*s,ans-2*s,ans-s],last=seq[2];
+  const seq=[ans-3*s,ans-2*s,ans-s],last=seq[2],q=L('What comes next?','Какое число следующее?');
   let naive=ans+10*Math.sign(s);
   if(Math.abs(s)>=10){const p=Math.abs(s)===10?1:2,d=dg(last,p),nd=(d+(s>0?1:9))%10;naive=last-d*10**p+nd*10**p}
-  return{text:`What comes next? ${seq.map(fmt).join(', ')}, __`,
-    html:`<small>What comes next?</small>${seq.map(fmt).join(', ')}, <span class="blank">?</span>`,
+  const J=L(', ','; ');
+  return{text:`${q} ${seq.map(fmt).join(J)}${J}__`,
+    html:`<small>${q}</small>${seq.map(fmt).join(J)}${J}<span class="blank">?</span>`,
     ...opts(ans,[ans+s,naive,ans+1,ans-1]),
-    explain:`Each number is ${Math.abs(s)} ${s>0?'more':'less'} than the one before. ${fmt(last)} ${s>0?'+':'−'} ${Math.abs(s)} = <b>${fmt(ans)}</b>.`};
+    explain:L(`Each number is ${Math.abs(s)} ${s>0?'more':'less'} than the one before.`,`Каждое число на ${Math.abs(s)} ${s>0?'больше':'меньше'} предыдущего.`)
+      +` ${fmt(last)} ${s>0?'+':'−'} ${Math.abs(s)} = <b>${fmt(ans)}</b>.`};
 }},
-{id:'colAdd',name:'Column addition (regrouping)',gen(l){
+{id:'colAdd',name:['Column addition (regrouping)','Сложение в столбик'],gen(l){
   let a,b;const carries=(a,b)=>{let c=0,k=0,x=digs(a),y=digs(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)+(y[i]||0)+c>=10){c=1;k++}else c=0}return k};
   do{if(l){a=R(1000,7999);b=R(1000,9999-a)}else{a=R(100,799);b=R(100,999-a)}}while(carries(a,b)<(l?2:1));
   const ans=a+b,x=digs(a),y=digs(b);let noC=0,c=0;const lines=[];
   for(let i=0;i<x.length;i++){noC+=((x[i]+(y[i]||0))%10)*10**i;const s=x[i]+(y[i]||0)+c;
-    lines.push(`<b>${cap(PL[i])}:</b> ${x[i]} + ${y[i]||0}${c?' + 1 carried':''} = ${s}. ${s>=10?`Write ${s-10}, carry 1.`:`Write ${s}.`}`);c=s>=10?1:0}
-  if(c)lines.push('Write the last carried 1 in front.');
-  return{text:`${a} + ${b} = ?`,say:`${fmt(a)} plus ${fmt(b)}`,html:col(a,b,'+'),...opts(ans,[noC,ans+10,ans-10,ans+100,ans-100],String),
+    lines.push(`<b>${cap(PL()[i])}:</b> ${x[i]} + ${y[i]||0}${c?L(' + 1 carried',' + 1 (перенос)'):''} = ${s}. `+
+      (s>=10?L(`Write ${s-10}, carry 1.`,`Пишем ${s-10}, 1 переносим.`):L(`Write ${s}.`,`Пишем ${s}.`)));c=s>=10?1:0}
+  if(c)lines.push(L('Write the last carried 1 in front.','Перенесённую 1 пишем впереди.'));
+  return{text:`${a} + ${b} = ?`,say:speakify(`${a} + ${b}`),html:col(a,b,'+'),...opts(ans,[noC,ans+10,ans-10,ans+100,ans-100],String),
     explain:lines.join('<br>')};
 }},
-{id:'colSub',name:'Column subtraction (regrouping)',gen(l){
+{id:'colSub',name:['Column subtraction (regrouping)','Вычитание в столбик'],gen(l){
   let a,b;const borrows=(a,b)=>{const x=digs(a),y=digs(b);return x.some((d,i)=>d<(y[i]||0))};
   do{const D=l?1000:100,top=R(2,9),k=R(0,2);
     a=k===0?R(top*D,top*D+D-1):k===1?top*D+R(0,9):top*D+R(1,9)*(D/10);
@@ -240,112 +298,150 @@ const TOPICS=[
   const lines=[];
   for(let i=0;i<t.length;i++){const bi=y[i]||0;
     if(t[i]<bi){let j=i+1;while(t[j]===0)j++;t[j]--;for(let k=j-1;k>i;k--)t[k]=9;const before=t[i];t[i]+=10;
-      lines.push(`<b>${cap(PL[i])}:</b> ${before} is smaller than ${bi}, so borrow from the ${PL[j]}${j>i+1?' (the zeros on the way turn into 9s)':''}. ${t[i]} − ${bi} = ${t[i]-bi}.`)}
-    else if(!(i===t.length-1&&t[i]-bi===0))lines.push(`<b>${cap(PL[i])}:</b> ${t[i]} − ${bi} = ${t[i]-bi}.`)}
-  return{text:`${a} − ${b} = ?`,say:`${fmt(a)} minus ${fmt(b)}`,html:col(a,b,'−'),...opts(ans,[sfl,ans+10,ans-10,ans+100,ans+1000],String),
+      lines.push(`<b>${cap(PL()[i])}:</b> `+L(`${before} is smaller than ${bi}, so borrow from the ${PLEN[j]}${j>i+1?' (the zeros on the way turn into 9s)':''}.`,
+        `${before} меньше ${bi}, поэтому занимаем 1 у разряда ${GENRU[j]}${j>i+1?' (нули по пути становятся девятками)':''}.`)+` ${t[i]} − ${bi} = ${t[i]-bi}.`)}
+    else if(!(i===t.length-1&&t[i]-bi===0))lines.push(`<b>${cap(PL()[i])}:</b> ${t[i]} − ${bi} = ${t[i]-bi}.`)}
+  return{text:`${a} − ${b} = ?`,say:speakify(`${a} − ${b}`),html:col(a,b,'−'),...opts(ans,[sfl,ans+10,ans-10,ans+100,ans+1000],String),
     explain:lines.join('<br>')};
 }},
-{id:'zeros',name:'Subtract across zeros',gen(l){
+{id:'zeros',name:['Subtract across zeros','Вычитание из круглых чисел'],gen(l){
   const big=l&&Math.random()<.6,top=big?1000:100,b=big?R(101,899):R(11,89),ans=top-b;
   let err=0;digs(b).forEach((d,i)=>{err+=((10-d)%10)*10**i});
   return{text:`${fmt(top)} − ${b} = ?`,...opts(ans,[err,ans+10,ans-10,b]),
-    explain:`Trick: first do ${top-1} − ${b} = ${ans-1}. No borrowing needed! Then add 1 back: ${ans-1} + 1 = <b>${fmt(ans)}</b>.`};
+    explain:L(`Trick: first do ${top-1} − ${b} = ${ans-1}. No borrowing needed! Then add 1 back: ${ans-1} + 1 = <b>${fmt(ans)}</b>.`,
+      `Хитрость: сначала ${top-1} − ${b} = ${ans-1}. Занимать не нужно! Потом прибавь 1: ${ans-1} + 1 = <b>${fmt(ans)}</b>.`)};
 }},
-{id:'expanded',name:'Expanded form',gen(l){
+{id:'expanded',name:['Expanded form','Разрядные слагаемые'],gen(l){
   const n=numZ(l),s=String(n),parts=expand(n),w=[];
   const big=parts.map((v,i)=>i).filter(i=>parts[i]>=10);
   if(big.length){const a=parts.slice(),j=pick(big);a[j]/=10;w.push(exStr(a))}
   if(s.slice(1).includes('0'))w.push(exStr(expand(+(s[0]+s.slice(1).replace('0','')))));
   {const a=parts.slice(),j=R(0,a.length-1);a[j]*=10;w.push(exStr(a))}
-  const lines=[...s].map((d,i)=>{const p=s.length-1-i;return `${d} ${PL[p]} = ${fmt(+d*10**p)}${+d?'':' (skip it)'}`});
-  return{text:`Which is ${fmt(n)} in expanded form?`,html:`<small>Which is the expanded form of</small>${fmt(n)}`,
+  const lines=[...s].map((d,i)=>{const p=s.length-1-i;
+    return L(`${d} ${PLEN[p]} = ${fmt(+d*10**p)}${+d?'':' (skip it)'}`,`Разряд ${GENRU[p]}: ${d} → ${fmt(+d*10**p)}${+d?'':' (пропускаем)'}`)});
+  return{text:L(`Which is ${fmt(n)} in expanded form?`,`Как разложить ${fmt(n)} на разрядные слагаемые?`),
+    html:`<small>${L('Which is the expanded form of','Разложи на разрядные слагаемые')}</small>${fmt(n)}`,
     ...opts(exStr(parts),w,x=>x),explain:pvTable(n)+lines.join('<br>')};
 }},
-{id:'numeral',name:'Write the numeral',gen(l){
+{id:'numeral',name:['Write the numeral','Запись числа'],gen(l){
   const n=numZ(l),s=String(n),pool=[n*10];
   if(s.slice(1).includes('0'))pool.push(+s.replace(/0/g,''));
   for(let i=0;i<s.length-1;i++)if(s[i]!==s[i+1]){pool.push(+(s.slice(0,i)+s[i+1]+s[i]+s.slice(i+2)));break}
-  return{text:`${exStr(expand(n))} = ?`,html:`<small>Which number is this?</small>${exStr(expand(n))}`,...opts(n,pool),
-    explain:`Put each part in its own place. Empty places get a 0!`+pvTable(n)+`So the number is <b>${fmt(n)}</b>.`};
+  return{text:`${exStr(expand(n))} = ?`,html:`<small>${L('Which number is this?','Какое это число?')}</small>${exStr(expand(n))}`,...opts(n,pool),
+    explain:L('Put each part in its own place. Empty places get a 0!','Поставь каждую часть в свой разряд. В пустой разряд пишем 0!')
+      +pvTable(n)+L(`So the number is <b>${fmt(n)}</b>.`,`Значит, число <b>${fmt(n)}</b>.`)};
 }},
-{id:'placeValue',name:'Digit, place and value',gen(l){
+{id:'placeValue',name:['Digit, place and value','Цифра, разряд и значение'],gen(l){
   let n,idx,s;
   for(;;){n=l?R(10000,99999):R(1000,9999);s=String(n);idx=R(0,s.length-1);const d=dg(n,idx);if(d>1&&s.split(String(d)).length===2)break}
-  const d=dg(n,idx),pos=s.length-1-idx;let h='';
-  for(let i=0;i<s.length;i++){if(i>0&&(s.length-i)%3===0)h+=',';h+=i===pos?`<span class="u">${s[i]}</span>`:s[i]}
-  const val=R(0,2)>0,why=pvTable(n)+`The ${d} is in the ${PL[idx]} place, so its value is ${d} × ${fmt(10**idx)} = <b>${fmt(d*10**idx)}</b>.`;
-  if(val)return{text:`In ${fmt(n)}, what is the value of the underlined ${d}?`,html:`<small>What is the VALUE of the underlined digit?</small>${h}`,
+  const d=dg(n,idx),pos=s.length-1-idx,sep=RU()?'&nbsp;':',';let h='';
+  for(let i=0;i<s.length;i++){if(i>0&&(s.length-i)%3===0)h+=sep;h+=i===pos?`<span class="u">${s[i]}</span>`:s[i]}
+  const val=R(0,2)>0,why=pvTable(n)+L(`The ${d} is in the ${PLEN[idx]} place, so its value is`,`Цифра ${d} стоит в разряде ${GENRU[idx]}, поэтому её значение`)
+    +` ${d} × ${fmt(10**idx)} = <b>${fmt(d*10**idx)}</b>.`;
+  if(val)return{text:L(`In ${fmt(n)}, what is the value of the underlined ${d}?`,`Какое значение у подчёркнутой цифры ${d} в числе ${fmt(n)}?`),
+    html:`<small>${L('What is the VALUE of the underlined digit?','Какое ЗНАЧЕНИЕ у подчёркнутой цифры?')}</small>${h}`,
     ...opts(d*10**idx,[d,d*10**(idx+1),idx?d*10**(idx-1):d*10**(idx+2)]),explain:why};
-  return{text:`In ${fmt(n)}, what place is the underlined ${d} in?`,html:`<small>What PLACE is the underlined digit in?</small>${h}`,
-    ...opts(PL[idx],[PL[idx-1],PL[idx+1],PL[idx+2],PL[idx-2]].filter(x=>x&&PL.indexOf(x)<s.length),x=>x),explain:why};
+  const P=PL();
+  return{text:L(`In ${fmt(n)}, what place is the underlined ${d} in?`,`В каком разряде стоит подчёркнутая цифра ${d} в числе ${fmt(n)}?`),
+    html:`<small>${L('What PLACE is the underlined digit in?','В каком РАЗРЯДЕ подчёркнутая цифра?')}</small>${h}`,
+    ...opts(P[idx],[P[idx-1],P[idx+1],P[idx+2],P[idx-2]].filter(x=>x&&P.indexOf(x)<s.length),x=>x),explain:why};
 }},
-{id:'riddle',name:'Number riddles',gen(l){
+{id:'riddle',name:['Number riddles','Числовые загадки'],gen(l){
   const type=l?R(0,2):0;let ok,txt,why;
-  if(type===0){const h=R(1,9);ok=n=>n%2===0&&dg(n,2)===h;txt=`is EVEN and has ${h} in the hundreds place`;
-    why=n=>`${fmt(n)} ends in ${dg(n,0)}, so it is even (even numbers end in 0, 2, 4, 6 or 8). Its hundreds digit is ${h}.`}
-  else if(type===1){const k=R(2,7);ok=n=>dg(n,1)===dg(n,0)-k;txt=`has a tens digit that is ${k} less than its ones digit`;
-    why=n=>`In ${fmt(n)} the ones digit is ${dg(n,0)} and the tens digit is ${dg(n,1)}. ${dg(n,0)} − ${k} = ${dg(n,1)}.`}
-  else{ok=n=>n%2===1&&dg(n,1)>0&&dg(n,4)===2*dg(n,1);txt='is ODD and its ten thousands digit is twice its tens digit';
-    why=n=>`${fmt(n)} ends in ${dg(n,0)}, so it is odd. The ten thousands digit is ${dg(n,4)}, and 2 × ${dg(n,1)} (the tens digit) = ${dg(n,4)}.`}
+  if(type===0){const h=R(1,9);ok=n=>n%2===0&&dg(n,2)===h;
+    txt=L(`is EVEN and has ${h} in the hundreds place`,`ЧЁТНОЕ и имеет ${h} в разряде сотен`);
+    why=n=>L(`${fmt(n)} ends in ${dg(n,0)}, so it is even (even numbers end in 0, 2, 4, 6 or 8). Its hundreds digit is ${h}.`,
+             `${fmt(n)} оканчивается на ${dg(n,0)}, значит, оно чётное (чётные числа оканчиваются на 0, 2, 4, 6 или 8). Цифра сотен — ${h}.`)}
+  else if(type===1){const k=R(2,7);ok=n=>dg(n,1)===dg(n,0)-k;
+    txt=L(`has a tens digit that is ${k} less than its ones digit`,`имеет цифру десятков на ${k} меньше цифры единиц`);
+    why=n=>L(`In ${fmt(n)} the ones digit is ${dg(n,0)} and the tens digit is ${dg(n,1)}.`,`В числе ${fmt(n)} цифра единиц ${dg(n,0)}, а цифра десятков ${dg(n,1)}.`)+` ${dg(n,0)} − ${k} = ${dg(n,1)}.`}
+  else{ok=n=>n%2===1&&dg(n,1)>0&&dg(n,4)===2*dg(n,1);
+    txt=L('is ODD and its ten thousands digit is twice its tens digit','НЕЧЁТНОЕ, и его цифра десятков тысяч в два раза больше цифры десятков');
+    why=n=>L(`${fmt(n)} ends in ${dg(n,0)}, so it is odd. The ten thousands digit is ${dg(n,4)}, and 2 × ${dg(n,1)} (the tens digit) = ${dg(n,4)}.`,
+             `${fmt(n)} оканчивается на ${dg(n,0)}, значит, оно нечётное. Цифра десятков тысяч — ${dg(n,4)}, а 2 × ${dg(n,1)} (цифра десятков) = ${dg(n,4)}.`)}
   const lo=l?10000:1000,hi=l?99999:9999;let ans;do ans=R(lo,hi);while(!ok(ans));
   const wr=[];let g=0;
   while(wr.length<4&&g++<500){const s=[...String(ans)],i=R(0,s.length-1);s[i]=String(i===0?R(1,9):R(0,9));const w=+s.join('');if(w!==ans&&!ok(w)&&!wr.includes(w))wr.push(w)}
-  return{text:`Which number ${txt}?`,html:`<small>Riddle! Which number…</small><span style="font-size:.8em">${txt}?</span>`,...opts(ans,wr),explain:why(ans)};
+  return{text:L(`Which number ${txt}?`,`Какое число ${txt}?`),
+    html:`<small>${L('Riddle! Which number…','Загадка! Какое число…')}</small><span style="font-size:.8em">${txt}?</span>`,...opts(ans,wr),explain:why(ans)};
 }},
-{id:'facts',name:'Fact families (× and ÷)',gen(l){
+{id:'facts',name:['Fact families (× and ÷)','Умножение и деление'],gen(l){
   const a=l?R(2,9):pick([2,5,10]),b=l?R(2,9):R(2,10),p=a*b,f=R(0,3);let t,ans,pool,ex;
-  if(f<2){const[x,y]=f?[b,a]:[a,b];t=`${x} × ${y}`;ans=p;pool=[p+x,p-x,p+y,p-y,p+1];
-    ex=`${x} × ${y} means ${x} groups of ${y}. Count by ${y}s: ${Array.from({length:x},(_,i)=>(i+1)*y).join(', ')}. So the answer is <b>${p}</b>.`}
+  if(f<2){const[x,y]=f?[b,a]:[a,b];t=`${x} × ${y}`;ans=p;pool=[p+x,p-x,p+y,p-y,p+1];const cnt=Array.from({length:x},(_,i)=>(i+1)*y).join(', ');
+    ex=L(`${x} × ${y} means ${x} groups of ${y}. Count by ${y}s: ${cnt}. So the answer is <b>${p}</b>.`,
+         `${x} × ${y} — это ${x} раз по ${y}. Считай по ${y}: ${cnt}. Ответ <b>${p}</b>.`)}
   else{const[x,y]=f===2?[a,b]:[b,a];t=`${p} ÷ ${x}`;ans=y;pool=[y+1,y-1,x===y?y+2:x,y+2];
-    ex=`${p} ÷ ${x} asks: ${x} times what makes ${p}? Because ${x} × ${y} = ${p}, the answer is <b>${y}</b>.`}
-  return{text:`${t} = ?`,html:`<small>Fact family: ${a}, ${b}, ${p}</small>${t} = ?`,...opts(ans,pool),explain:ex};
+    ex=L(`${p} ÷ ${x} asks: ${x} times what makes ${p}? Because ${x} × ${y} = ${p}, the answer is <b>${y}</b>.`,
+         `${p} ÷ ${x}: на сколько нужно умножить ${x}, чтобы получить ${p}? ${x} × ${y} = ${p}, значит, ответ <b>${y}</b>.`)}
+  return{text:`${t} = ?`,html:`<small>${L('Fact family','Семья фактов')}: ${a}, ${b}, ${p}</small>${t} = ?`,...opts(ans,pool),explain:ex};
 }},
-{id:'word',name:'Word problems (pick the operation)',gen(l){
-  const[one,many]=pick([['card pack','card packs'],['toy car','toy cars'],['comic book','comic books'],['sticker sheet','sticker sheets'],['berry pie','berry pies']]);
+{id:'word',name:['Word problems (pick the operation)','Текстовые задачи'],gen(l){
+  const it=pick([
+    {en:['card pack','card packs'],ru:['набор карточек','набора карточек','наборов карточек'],acc:'набор карточек'},
+    {en:['toy car','toy cars'],ru:['машинка','машинки','машинок'],acc:'машинку'},
+    {en:['comic book','comic books'],ru:['комикс','комикса','комиксов'],acc:'комикс'},
+    {en:['sticker sheet','sticker sheets'],ru:['лист наклеек','листа наклеек','листов наклеек'],acc:'лист наклеек'},
+    {en:['berry pie','berry pies'],ru:['ягодный пирог','ягодных пирога','ягодных пирогов'],acc:'ягодный пирог'}]);
+  const[one,many]=it.en;
   const op=pick(['÷','−','×','+']);let a,b,t,ex;
-  if(op==='÷'){b=l?R(3,9):R(2,5);const n=l?R(3,9):R(2,5);a=b*n;t=`You have $${a}. One ${one} costs $${b}. How many ${many} can you buy?`;
-    ex=`You are splitting $${a} into equal groups of $${b}. Equal groups → <b>divide</b>. ${a} ÷ ${b} = ${n}.`}
-  else if(op==='−'){a=l?R(30,99):R(15,49);b=l?R(5,19):R(2,9);t=`You have $${a}. You buy one ${one} for $${b}. How much money is left?`;
-    ex=`"Left" means some is taken away → <b>subtract</b>. ${a} − ${b} = ${a-b}.`}
-  else if(op==='×'){a=l?R(3,9):R(2,5);b=l?R(3,9):R(2,5);t=`You buy ${a} ${many}. Each one costs $${b}. How much do you spend altogether?`;
-    ex=`The same price ${a} times is equal groups → <b>multiply</b>. ${a} × ${b} = ${a*b}.`}
-  else{a=l?R(20,79):R(10,40);b=l?R(10,49):R(3,9);t=`You have $${a}. Grandma gives you $${b} more. How much money do you have now?`;
-    ex=`Getting more means putting together → <b>add</b>. ${a} + ${b} = ${a+b}.`}
+  if(op==='÷'){b=l?R(3,9):R(2,5);const n=l?R(3,9):R(2,5);a=b*n;
+    t=L(`You have ${M(a)}. One ${one} costs ${M(b)}. How many ${many} can you buy?`,`У тебя ${M(a)}. ${cap(it.ru[0])} стоит ${M(b)}. Сколько ${it.ru[2]} можно купить?`);
+    ex=L(`You are splitting ${M(a)} into equal groups of ${M(b)}. Equal groups → <b>divide</b>.`,`Делим ${M(a)} на равные части по ${M(b)}. Равные части → <b>деление</b>.`)+` ${a} ÷ ${b} = ${n}.`}
+  else if(op==='−'){a=l?R(30,99):R(15,49);b=l?R(5,19):R(2,9);
+    t=L(`You have ${M(a)}. You buy one ${one} for ${M(b)}. How much money is left?`,`У тебя ${M(a)}. Ты покупаешь ${it.acc} за ${M(b)}. Сколько денег осталось?`);
+    ex=L(`"Left" means some is taken away → <b>subtract</b>.`,`«Осталось» — значит, часть забрали → <b>вычитание</b>.`)+` ${a} − ${b} = ${a-b}.`}
+  else if(op==='×'){a=l?R(3,9):R(2,5);b=l?R(3,9):R(2,5);
+    t=L(`You buy ${a} ${many}. Each one costs ${M(b)}. How much do you spend altogether?`,`Ты покупаешь ${a} ${plural(a,it.ru)}. Цена одной штуки — ${M(b)}. Сколько ты потратишь всего?`);
+    ex=L(`The same price ${a} times is equal groups → <b>multiply</b>.`,`Одна и та же цена ${a} раз — это равные группы → <b>умножение</b>.`)+` ${a} × ${b} = ${a*b}.`}
+  else{a=l?R(20,79):R(10,40);b=l?R(10,49):R(3,9);
+    t=L(`You have ${M(a)}. Grandma gives you ${M(b)} more. How much money do you have now?`,`У тебя ${M(a)}. Бабушка дала тебе ещё ${M(b)}. Сколько у тебя денег теперь?`);
+    ex=L(`Getting more means putting together → <b>add</b>.`,`Денег стало больше — складываем → <b>сложение</b>.`)+` ${a} + ${b} = ${a+b}.`}
   const hi=Math.max(a,b),lo=Math.min(a,b);
   const S=o=>o==='+'?`${a} + ${b} = ${a+b}`:o==='×'?`${a} × ${b} = ${a*b}`:o==='−'?`${hi} − ${lo} = ${hi-lo}`:`${hi} ÷ ${lo} = ${hi/lo}`;
   const others=['+','−','×','÷'].filter(o=>o!==op&&!(o==='÷'&&hi%lo)&&!(o==='−'&&hi===lo)).map(S);
-  return{text:`${t} Which number sentence solves it?`,html:`<div class="story">${t}</div><small>Pick the right number sentence:</small>`,
+  return{text:`${t} ${L('Which number sentence solves it?','Какой пример решает задачу?')}`,
+    html:`<div class="story">${t}</div><small>${L('Pick the right number sentence:','Выбери правильный пример:')}</small>`,
     ...opts(S(op),others,x=>x),explain:ex};
 }},
 ];
 const TOPIC=Object.fromEntries(TOPICS.map(t=>[t.id,t]));
 
-// ---------- monsters ----------
+// ---------- monsters (texts as [English, Russian]) ----------
 const MON={
-  skeleton:{name:'Bonesy the Skeleton',topics:['mental','patterns','zeros','facts'],attack:'throws a bone at Pip',
-    hi:['Rattle rattle! Nobody passes my bones unless they solve this!','Clack clack! Answer my question, little one!'],win:'Nooo! My bones are falling apart!',w:22,h:48},
-  golem:{name:'Rocky the Stone Golem',topics:['colAdd','colSub'],attack:'stomps the ground',
-    hi:['GRUMBLE. Stone brain loves columns. Solve it, one place at a time!'],win:'CRUMBLE... You are strong at math!',w:40,h:46},
-  owl:{name:'Professor Hoot',topics:['expanded','numeral','placeValue','riddle'],attack:'flaps a big gust of wind',
-    hi:['Hoo-hoo! Every digit lives in its own house. Tell me…'],win:'Hoo! A wise one! You may pass.',w:28,h:46},
-  merchant:{name:'Mossy the Shopkeeper',topics:['word'],attack:null,
-    hi:['Psst! Smart shoppers get a free heart. Try this one!'],win:'Here is a treat for you!',w:30,h:38},
-  king:{name:'The Skeleton King',topics:null,attack:'swings his bone staff',need:3,
-    hi:['I am the Skeleton King! Answer THREE questions or turn back!'],win:'Impossible! You beat the King!',w:34,h:80},
-  crystal:{name:'Power crystal',topics:null,attack:null,hi:[''],w:24,h:30},
+  skeleton:{name:['Bonesy the Skeleton','Скелет Косточкин'],short:['Bonesy','Косточкин'],topics:['mental','patterns','zeros','facts'],
+    attack:['throws a bone at Pip','бросает в Пипа косточку'],
+    hi:[['Rattle rattle! Nobody passes my bones unless they solve this!','Clack clack! Answer my question, little one!'],
+        ['Тук-тук-тук! Никто не пройдёт мимо моих костей, пока не решит это!','Клац-клац! Ответь на мой вопрос, малыш!']],
+    win:['Nooo! My bones are falling apart!','Не-е-ет! Мои кости рассыпаются!'],w:22,h:48},
+  golem:{name:['Rocky the Stone Golem','Каменный голем Булыжник'],short:['Rocky','Булыжник'],topics:['colAdd','colSub'],
+    attack:['stomps the ground','топает по земле'],
+    hi:[['GRUMBLE. Stone brain loves columns. Solve it, one place at a time!'],['ГРРР. Каменная голова любит столбики. Решай по одному разряду!']],
+    win:['CRUMBLE... You are strong at math!','ХРУСТЬ... Ты силён в математике!'],w:40,h:46},
+  owl:{name:['Professor Hoot','Профессор Ух'],short:['Professor Hoot','Профессор Ух'],topics:['expanded','numeral','placeValue','riddle'],
+    attack:['flaps a big gust of wind','машет крыльями, и поднимается ветер'],
+    hi:[['Hoo-hoo! Every digit lives in its own house. Tell me…'],['Ух-ух! У каждой цифры свой домик. Скажи-ка мне…']],
+    win:['Hoo! A wise one! You may pass.','Ух! Вот это мудрость! Проходи.'],w:28,h:46},
+  merchant:{name:['Mossy the Shopkeeper','Лавочник Мох'],short:['Mossy','Мох'],topics:['word'],attack:null,
+    hi:[['Psst! Smart shoppers get a free heart. Try this one!'],['Тс-с! Умным покупателям — сердечко в подарок. Попробуй!']],
+    win:['Here is a treat for you!','Вот тебе подарок!'],w:30,h:38},
+  king:{name:['The Skeleton King','Король Скелетов'],short:['The King','Король'],topics:null,attack:['swings his bone staff','машет костяным посохом'],need:3,
+    hi:[['I am the Skeleton King! Answer THREE questions or turn back!'],['Я Король Скелетов! Ответь на ТРИ вопроса или уходи!']],
+    win:['Impossible! You beat the King!','Невозможно! Ты победил Короля!'],w:34,h:80},
+  crystal:{name:['Power crystal','Кристалл силы'],topics:null,attack:null,hi:[[''],['']],w:24,h:30},
 };
 const POW={
-  double:{name:'Double Jump',desc:'Double Jump: jump again in the air!',col:'#3ad7ff'},
-  shield:{name:'Shield',desc:'a Shield: spikes and creepers can’t hurt you!',col:'#ffc21a'},
-  speed:{name:'Super Speed',desc:'Super Speed: run super fast!',col:'#ff7a2e'},
-  magnet:{name:'Berry Magnet',desc:'a Berry Magnet: berries fly to you!',col:'#ff4f9a'},
-  giant:{name:'Giant Pip',desc:'Giant Pip: squash creepers just by touching them!',col:'#a35bff'},
+  double:{name:['Double Jump','Двойной прыжок'],desc:['Double Jump: jump again in the air!','Двойной прыжок: прыгай ещё раз прямо в воздухе!'],col:'#3ad7ff'},
+  shield:{name:['Shield','Щит'],desc:['a Shield: spikes and creepers can’t hurt you!','Щит: шипы и криперы тебе не страшны!'],col:'#ffc21a'},
+  speed:{name:['Super Speed','Суперскорость'],desc:['Super Speed: run super fast!','Суперскорость: беги очень быстро!'],col:'#ff7a2e'},
+  magnet:{name:['Berry Magnet','Ягодный магнит'],desc:['a Berry Magnet: berries fly to you!','Ягодный магнит: ягоды сами летят к тебе!'],col:'#ff4f9a'},
+  giant:{name:['Giant Pip','Гигант Пип'],desc:['Giant Pip: squash creepers just by touching them!','Гигант Пип: дави врагов, просто касаясь их!'],col:'#a35bff'},
 };
 const POWK=Object.keys(POW),POWDUR=1200;
-const PRAISE=['Great job!','You got it!','Super smart!','Awesome!','Yes! Well done!','Math power!'];
+const PRAISE=[['Great job!','You got it!','Super smart!','Awesome!','Yes! Well done!','Math power!'],
+              ['Отлично!','Правильно!','Умница!','Супер!','Да! Молодец!','Сила математики!']];
 
 // ---------- settings & progress ----------
-let cfg={topics:{},diff:'auto',read:false,stats:{},lvl:{},lv:1,score:0,miss:0,lockUntil:0};
+let cfg={topics:{},diff:'auto',read:false,stats:{},lvl:{},lv:1,score:0,miss:0,lockUntil:0,lang:/^ru/i.test(navigator.language||'')?'ru':'en'};
 const MAXMISS=3,BREAKMS=10*60*1000;
 TOPICS.forEach(t=>cfg.topics[t.id]=true);
 try{const s=JSON.parse(localStorage.getItem('pipMathQuest')||'null');if(s)cfg={...cfg,...s,topics:{...cfg.topics,...s.topics}}}catch(e){}
@@ -484,7 +580,7 @@ const sfx={jump:()=>beep(320,640,.15),berry:()=>beep(900,1500,.1,'triangle',.1),
   power:()=>[523,659,784,1046,1318].forEach((f,i)=>beep(f,f,.12,'triangle',.1,i*.07)),
   boom:()=>{beep(180,30,.6,'sawtooth',.14);beep(90,20,.7,'square',.1)},
   win:()=>[523,659,784,1046].forEach((f,i)=>beep(f,f,.18,'triangle',.1,i*.12))};
-function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.9;u.lang='en-US';speechSynthesis.speak(u)}catch(e){}}
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.9;u.lang=RU()?'ru-RU':'en-US';speechSynthesis.speak(u)}catch(e){}}
 const hush=()=>{try{speechSynthesis.cancel()}catch(e){}};
 
 // ---------- UI helpers ----------
@@ -492,13 +588,40 @@ let toastT=0;
 function toast(t){const el=$('toast');el.textContent=t;el.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>el.style.opacity=0,2200)}
 function hud(){
   $('hl').textContent='♥'.repeat(Math.max(0,hearts))+'♡'.repeat(Math.max(0,MAXH-hearts));
-  $('hb').textContent='Berries '+score;
-  $('hv').textContent='Level '+lv;
+  $('hb').textContent=L('Berries ','Ягоды ')+score;
+  $('hv').textContent=L('Level ','Уровень ')+lv;
 }
 function overlay(title,msg,btn,small,grown){
   $('ot').textContent=title;$('om').textContent=msg;$('ob').textContent=btn;$('os').textContent=small||'';
-  $('og').hidden=!grown;$('ob').disabled=false;$('ov').hidden=false;
+  $('og').hidden=!grown;$('langs').hidden=true;$('ob').disabled=false;$('ov').hidden=false;
 }
+
+const plain=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent};
+function showTitle(msg){
+  overlay(L("Pip's Math Quest",'Пип и математика'),
+    msg||(lv>1?L(`Welcome back! You are on level ${lv}. Touch crystals for super powers, solve the monsters' puzzles, and watch out for worms, crows and bombs!`,
+                 `С возвращением! Ты на уровне ${lv}. Касайся кристаллов, решай задачки монстров и берегись червей, ворон и бомб!`)
+            :L('Run, jump and collect berries. Touch crystals for super powers. Talk to monsters and solve their puzzles to get past. Watch out for creepy worms, angry crows and bombs!',
+               'Беги, прыгай и собирай ягоды. Касайся кристаллов, чтобы получить суперсилу. Поговори с монстрами и реши их задачки, чтобы пройти. Берегись страшных червей, злых ворон и бомб!')),
+    L('Play','Играть'),L('Tip: add to Home Screen for full screen.','Совет: добавь на экран «Домой», чтобы играть на весь экран.'),true);
+  $('langs').hidden=false;
+  $('lgEn').classList.toggle('on',!RU());$('lgRu').classList.toggle('on',RU());
+}
+function applyLang(){
+  document.documentElement.lang=cfg.lang;
+  document.title=L("Pip's Math Quest",'Пип и математика');
+  const set=(id,en,ru)=>{$(id).textContent=L(en,ru)};
+  set('jump','JUMP','ПРЫГ');set('og','Grown-ups','Для взрослых');
+  set('s1','Grown-ups','Для взрослых');
+  set('s2','Choose which math topics the monsters and crystals ask about. The numbers are new every time.','Выберите темы, о которых спрашивают монстры и кристаллы. Числа каждый раз новые.');
+  set('s3','Difficulty','Сложность');
+  set('o1','Auto: gets easier after mistakes, harder after a streak','Авто: легче после ошибок, сложнее после серии верных ответов');
+  set('o2','Easier (smaller numbers)','Полегче (меньшие числа)');set('o3','Worksheet level','Уровень рабочего листа');
+  set('s4','Reading','Чтение');set('s5','Read every question aloud automatically','Автоматически читать каждый вопрос вслух');
+  set('s6','Language','Язык');set('sreset','Reset progress','Сбросить прогресс');set('sdone','Done','Готово');
+  hud();
+}
+for(const[id,lg]of[['lgEn','en'],['lgRu','ru']])$(id).addEventListener('click',()=>{cfg.lang=lg;save();applyLang();showTitle()});
 
 // ---------- talking & questions ----------
 let talk=null,busy=false;
@@ -512,11 +635,11 @@ function drawFace(ent){
 function openTalk(ent){
   state='talk';inp.buf=0;p.vx=0;
   const m=MON[ent.type];talk={ent,m,need:m.need||1};
-  $('dn').textContent=ent.type==='crystal'?'Crystal of '+POW[ent.pow].name:m.name;
+  $('dn').textContent=ent.type==='crystal'?L('Crystal of ','Кристалл: ')+tr(POW[ent.pow].name):tr(m.name);
   drawFace(ent);
   $('dclose').hidden=!(ent.type==='crystal'||ent.type==='merchant');
   $('dlg').hidden=false;
-  askNext(ent.type==='crystal'?'Answer right to get '+POW[ent.pow].desc:pick(m.hi));
+  askNext(ent.type==='crystal'?L('Answer right to get ','Ответь правильно и получишь: ')+tr(POW[ent.pow].desc):pick(tr(m.hi)));
 }
 function askNext(line){
   const tp=pickTopic(talk.m.topics),pr=tp.gen(tLvl(tp.id));pr.topic=tp.id;talk.prob=pr;
@@ -534,34 +657,34 @@ $('dc').addEventListener('click',e=>{
   for(const x of $('dc').children)if(pr.choices[+x.dataset.i]===pr.answer)x.classList.add('ok');
   record(pr.topic,ok);lvTotal++;
   if(ok){
-    lvRight++;sfx.right();const pr2=pick(PRAISE);$('dt').textContent=pr2;if(cfg.read)speak(pr2);
+    lvRight++;sfx.right();const pr2=pick(tr(PRAISE));$('dt').textContent=pr2;if(cfg.read)speak(pr2);
     talk.need--;
-    setTimeout(()=>{if(!talk)return;talk.need>0?askNext(`Correct! ${talk.need} more to go!`):finishTalk()},1000);
+    setTimeout(()=>{if(!talk)return;talk.need>0?askNext(L(`Correct! ${talk.need} more to go!`,`Правильно! Осталось ещё ${talk.need}!`)):finishTalk()},1000);
   }else{
     b.classList.add('no');
     const m=talk.m;let line;
     if(m.attack){hearts--;hud();sfx.hurt();
       const card=$('card');card.classList.remove('hit');void card.offsetWidth;card.classList.add('hit');
       $('flash').style.transition='none';$('flash').style.opacity=.5;requestAnimationFrame(()=>{$('flash').style.transition='opacity .5s';$('flash').style.opacity=0});
-      line=`${m.name.split(' ')[0]==='The'?'The King':m.name.split(' ')[0]} ${m.attack}! You lose a heart. Let's look at it together.`}
-    else line="Almost! Let's look at it together.";
+      line=`${tr(m.short)} ${tr(m.attack)}! `+L("You lose a heart. Let's look at it together.","Минус одно сердечко. Давай разберёмся вместе.")}
+    else line=L("Almost! Let's look at it together.","Почти! Давай разберёмся вместе.");
     cfg.miss=(cfg.miss||0)+1;save();talk.lock=cfg.miss>=MAXMISS;
-    line+=talk.lock?' That was mistake 3 of 3.':` (Mistake ${cfg.miss} of ${MAXMISS}.)`;
+    line+=talk.lock?L(' That was mistake 3 of 3.',' Это третья ошибка из трёх.'):L(` (Mistake ${cfg.miss} of ${MAXMISS}.)`,` (Ошибка ${cfg.miss} из ${MAXMISS}.)`);
     $('dt').textContent=line;
-    $('dx').innerHTML=`The answer is <b>${esc(pr.answer)}</b>.<br>${pr.explain}`;$('dx').hidden=false;$('card').classList.add('exp');
-    $('dok').textContent=talk.lock?'Time for a break':hearts<=0?'Oh no! Back to the checkpoint':'Try a new one';$('dok').hidden=false;
-    if(cfg.read)speak(line+' The answer is '+speakify(pr.answer)+'. '+speakify($('dx').textContent.replace(/^The answer is [^.]*\./,'')));
+    $('dx').innerHTML=`${L('The answer is','Ответ:')} <b>${esc(pr.answer)}</b>.<br>${pr.explain}`;$('dx').hidden=false;$('card').classList.add('exp');
+    $('dok').textContent=talk.lock?L('Time for a break','Пора отдохнуть'):hearts<=0?L('Oh no! Back to the checkpoint','Ой! Назад к контрольной точке'):L('Try a new one','Попробовать новый');$('dok').hidden=false;
+    if(cfg.read)speak(line+' '+L('The answer is','Ответ:')+' '+speakify(pr.answer)+'. '+speakify(plain(pr.explain)));
   }
 });
 $('dok').addEventListener('click',()=>{
   if(talk.lock){closeTalk();startLock()}
   else if(hearts<=0){closeTalk();startDying()}
-  else askNext(pick(['Here is another one!','You can do it. Try this one!','New numbers, same idea. Go!']));
+  else askNext(pick(L(['Here is another one!','You can do it. Try this one!','New numbers, same idea. Go!'],['Вот ещё один!','У тебя получится. Попробуй этот!','Новые числа, та же идея. Вперёд!'])));
 });
 $('say').addEventListener('click',()=>{
   if(!talk)return;
   if(!$('dx').hidden)speak(speakify($('dx').textContent));
-  else speak($('dt').textContent+'. '+(talk.prob.say||speakify(talk.prob.text))+'. Is it '+talk.prob.choices.map(speakify).join(', or ')+'?');
+  else speak($('dt').textContent+'. '+(talk.prob.say||speakify(talk.prob.text))+L('. Is it ','. Это ')+talk.prob.choices.map(speakify).join(L(', or ',', или '))+'?');
 });
 $('dclose').addEventListener('click',()=>{
   if(!talk)return;const e=talk.ent;
@@ -571,11 +694,11 @@ $('dclose').addEventListener('click',()=>{
 function closeTalk(){$('dlg').hidden=true;hush();talk=null}
 function finishTalk(){
   const e=talk.ent,m=talk.m;e.done=1;closeTalk();state='play';
-  if(e.type==='crystal'){p.pow={id:e.pow,t:POWDUR};sfx.power();toast(POW[e.pow].name+'!')}
+  if(e.type==='crystal'){p.pow={id:e.pow,t:POWDUR};sfx.power();toast(tr(POW[e.pow].name)+'!')}
   else{
     cp={x:e.x-p.w/2,y:e.y-p.h-1};sfx.win();
-    if(e.type==='merchant'){if(hearts<MAXH){hearts++;toast('+1 heart!')}else{score+=10;toast('+10 berries!')}hud()}
-    else toast(m.win);
+    if(e.type==='merchant'){if(hearts<MAXH){hearts++;toast(L('+1 heart!','+1 сердечко!'))}else{score+=10;toast(L('+10 berries!','+10 ягод!'))}hud()}
+    else toast(tr(m.win));
   }
 }
 
@@ -594,7 +717,7 @@ $('ob').addEventListener('click',()=>{
 });
 $('og').addEventListener('click',openSettings);
 $('pause').addEventListener('click',()=>{
-  if(state==='play'){state='paused';overlay('Paused','Take a breather.','Resume','',true)}
+  if(state==='play'){state='paused';overlay(L('Paused','Пауза'),L('Take a breather.','Передохни.'),L('Resume','Продолжить'),'',true)}
   else if(state==='paused'){$('ov').hidden=true;state='play'}
 });
 function damage(){
@@ -611,9 +734,9 @@ function showLock(){
   const tickLock=()=>{
     const left=cfg.lockUntil-Date.now();
     if(left<=0){clearInterval(lockTimer);cfg.lockUntil=0;save();state='lockdone';
-      overlay('Break is over!','Pip is rested and ready. Take your time and read each question carefully.','Play','',false);return}
+      overlay(L('Break is over!','Перерыв закончен!'),L('Pip is rested and ready. Take your time and read each question carefully.','Пип отдохнул и готов. Не спеши и внимательно читай каждый вопрос.'),L('Play','Играть'),'',false);return}
     const m=Math.floor(left/60000),s=Math.floor(left/1000)%60;
-    overlay('Break time','Three mistakes means Pip needs a rest. Maybe look over the steps with a grown-up. Come back in '+m+':'+String(s).padStart(2,'0')+'.','Please wait…','',false);
+    overlay(L('Break time','Перерыв'),L('Three mistakes means Pip needs a rest. Maybe look over the steps with a grown-up. Come back in ','Три ошибки — Пипу нужно отдохнуть. Можно разобрать решения со взрослым. Возвращайся через ')+m+':'+String(s).padStart(2,'0')+'.',L('Please wait…','Подожди…'),'',false);
     $('ob').disabled=true;
   };
   clearInterval(lockTimer);tickLock();lockTimer=setInterval(tickLock,1000);
@@ -627,13 +750,13 @@ function update(){
   for(const t of talkers)if(t.done)t.done++;
   if(state==='dying'){
     dieT++;p.vy=Math.min(p.vy+G,12);p.y+=p.vy;
-    if(dieT>70){hearts=MAXH;score=Math.max(0,score-5);p=newPlayer();p.inv=90;hud();state='play';toast('Back to the checkpoint. You can do it!')}
+    if(dieT>70){hearts=MAXH;score=Math.max(0,score-5);p=newPlayer();p.inv=90;hud();state='play';toast(L('Back to the checkpoint. You can do it!','Назад к контрольной точке. У тебя получится!'))}
     return;
   }
   if(state!=='play')return;
   const pw=p.pow?.id;
   if(p.pow&&--p.pow.t<=0)p.pow=null;
-  if(tick%10===0)$('hpow').textContent=p.pow?`${POW[p.pow.id].name} ${Math.ceil(p.pow.t/60)}s`:'';
+  if(tick%10===0)$('hpow').textContent=p.pow?`${tr(POW[p.pow.id].name)} ${Math.ceil(p.pow.t/60)}${L('s',' с')}`:'';
   const max=SPEED*(pw==='speed'?1.6:1),acc=p.ground?0.6:0.4;
   if(inp.dir){p.vx+=inp.dir*acc*(pw==='speed'?1.4:1);p.face=inp.dir}else p.vx*=p.ground?0.75:0.94;
   p.vx=Math.max(-max,Math.min(max,p.vx));
@@ -656,7 +779,7 @@ function update(){
   if(p.y>ROWS*T+40){
     hearts--;hud();sfx.hurt();
     if(hearts<=0){startDying();return}
-    p=Object.assign(newPlayer(),{pow:p.pow,inv:60});toast('Oops! Watch out for holes');return;
+    p=Object.assign(newPlayer(),{pow:p.pow,inv:60});toast(L('Oops! Watch out for holes','Ой! Осторожно, ямы!'));return;
   }
   // berries
   const pcx=p.x+p.w/2,pcy=p.y+p.h/2;
@@ -677,7 +800,7 @@ function update(){
     }else{
       const bx=tBox(t);
       if(overlap(p,bx)){if(pcx<t.x)p.x=bx.x-p.w-1;else p.x=bx.x+bx.w+1;
-        if(p.pow){p.vx=0;if(tick-waitToast>150){waitToast=tick;toast('Wait until your power runs out!')}continue}
+        if(p.pow){p.vx=0;if(tick-waitToast>150){waitToast=tick;toast(L('Wait until your power runs out!','Подожди, пока сила закончится!'))}continue}
         openTalk(t);return}
     }
   }
@@ -746,7 +869,7 @@ function update(){
   // flag
   if(p.x>flagX){
     state='clear';score+=5;hud();sfx.win();cfg.lv=lv+1;cfg.score=score;save();
-    overlay(`Level ${lv} cleared!`,lvTotal?`You answered ${lvRight} of ${lvTotal} questions right. Berries: ${score}.`:`Berries: ${score}.`,'Next level','',true);
+    overlay(L(`Level ${lv} cleared!`,`Уровень ${lv} пройден!`),(lvTotal?L(`You answered ${lvRight} of ${lvTotal} questions right. `,`Правильных ответов: ${lvRight} из ${lvTotal}. `):'')+L(`Berries: ${score}.`,`Ягоды: ${score}.`),L('Next level','Следующий уровень'),'',true);
   }
   const target=p.x+p.w/2-viewW*.4;
   cam+=(target-cam)*.15;
@@ -757,7 +880,7 @@ function update(){
 function resize(){
   dpr=Math.min(devicePixelRatio||1,3);cw=innerWidth;ch=innerHeight;
   cv.width=cw*dpr;cv.height=ch*dpr;
-  playH=ch>cw?ch-170:ch;
+  playH=ch>cw?ch-(Math.min(cw,ch)>=744?230:170):ch;
   scale=Math.min(playH/(ROWS*T),cw/(12*T));
   viewW=cw/scale;
 }
@@ -1038,20 +1161,20 @@ function draw(){
 // ---------- settings panel ----------
 function openSettings(){
   $('tl').innerHTML=TOPICS.map(t=>{const s=cfg.stats[t.id];
-    const lvTxt=cfg.diff==='auto'?((cfg.lvl[t.id]??1)?'worksheet level':'easier level'):'';
-    return `<label><input type="checkbox" id="t-${t.id}" ${on(t.id)?'checked':''}> ${esc(t.name)}<span>${s?`${s.r} of ${s.t} right`:'not tried yet'}${lvTxt?'<br>'+lvTxt:''}</span></label>`}).join('');
-  $('diff').value=cfg.diff;$('rd').checked=cfg.read;$('set').hidden=false;
+    const lvTxt=cfg.diff==='auto'?((cfg.lvl[t.id]??1)?L('worksheet level','уровень листа'):L('easier level','полегче')):'';
+    return `<label><input type="checkbox" id="t-${t.id}" ${on(t.id)?'checked':''}> ${esc(tr(t.name))}<span>${s?L(`${s.r} of ${s.t} right`,`верно ${s.r} из ${s.t}`):L('not tried yet','ещё не было')}${lvTxt?'<br>'+lvTxt:''}</span></label>`}).join('');
+  $('diff').value=cfg.diff;$('lang').value=cfg.lang;$('rd').checked=cfg.read;$('set').hidden=false;
 }
 $('sdone').addEventListener('click',()=>{
   TOPICS.forEach(t=>cfg.topics[t.id]=$('t-'+t.id).checked);
   if(!TOPICS.some(t=>cfg.topics[t.id]))cfg.topics.mental=true;
-  cfg.diff=$('diff').value;cfg.read=$('rd').checked;save();$('set').hidden=true;
+  cfg.diff=$('diff').value;cfg.read=$('rd').checked;const lc=cfg.lang!==$('lang').value;cfg.lang=$('lang').value;save();$('set').hidden=true;if(lc){applyLang();if(state==='title')showTitle()}
 });
 $('sreset').addEventListener('click',()=>{
   const b=$('sreset');
-  if(b.dataset.sure){cfg.stats={};cfg.lvl={};cfg.lv=1;cfg.score=0;lv=1;score=0;save();b.dataset.sure='';b.textContent='Progress reset';openSettings();
-    if(state!=='play'){state='title';overlay("Pip's Math Quest",'Fresh start from level 1!','Play','',true)}}
-  else{b.dataset.sure='1';b.textContent='Tap again to reset'}
+  if(b.dataset.sure){cfg.stats={};cfg.lvl={};cfg.lv=1;cfg.score=0;lv=1;score=0;save();b.dataset.sure='';b.textContent=L('Progress reset','Прогресс сброшен');openSettings();
+    if(state!=='play'){state='title';showTitle(L('Fresh start from level 1!','Начинаем заново с 1 уровня!'))}}
+  else{b.dataset.sure='1';b.textContent=L('Tap again to reset','Нажми ещё раз для сброса')}
 });
 
 // ---------- loop ----------
@@ -1064,13 +1187,11 @@ function frame(t){
   if(talk&&tick%3===0)drawFace(talk.ent);
   requestAnimationFrame(frame);
 }
-document.addEventListener('visibilitychange',()=>{last=0;if(document.hidden&&state==='play'){state='paused';overlay('Paused','Take a breather.','Resume','',true)}});
+document.addEventListener('visibilitychange',()=>{last=0;if(document.hidden&&state==='play'){state='paused';overlay(L('Paused','Пауза'),L('Take a breather.','Передохни.'),L('Resume','Продолжить'),'',true)}});
 
 resize();spawn();hud();
-if(cfg.lockUntil>Date.now())showLock();else overlay("Pip's Math Quest",
-  lv>1?`Welcome back! You are on level ${lv}. Touch crystals for super powers, solve the monsters' puzzles, and watch out for worms, crows and bombs!`
-      :'Run, jump and collect berries. Touch crystals for super powers. Talk to monsters and solve their puzzles to get past. Watch out for creepy worms, angry crows and bombs!',
-  'Play','Tip: add to Home Screen for full screen.',true);
+applyLang();
+if(cfg.lockUntil>Date.now())showLock();else showTitle();
 requestAnimationFrame(frame);
 }
 </script>
